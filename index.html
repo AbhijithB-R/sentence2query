@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>sentence2query | AI-Powered Natural Language to SQL Generator</title>
+  <meta name="description" content="Transform natural language into production-ready SQL queries instantly using advanced AI. Optimize, explain, and manage your queries.">
+  <meta name="author" content="ABHIJITH BR">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Background Effects -->
+  <div class="glow-spotlight" id="mouse-glow"></div>
+  <div class="aurora-container">
+    <div class="aurora-blob blob-blue"></div>
+    <div class="aurora-blob blob-purple"></div>
+    <div class="aurora-blob blob-cyan"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="glass-nav" id="main-nav">
+    <div class="nav-container">
+      <a href="#" class="nav-logo" id="nav-logo-btn">
+        <i data-lucide="database" class="logo-icon"></i>
+        <span class="logo-text">sentence<span class="gradient-accent">2query</span></span>
+      </a>
+      
+      <ul class="nav-links">
+        <li><a href="#" class="nav-link active">Home</a></li>
+        <li><a href="#generator" class="nav-link">SQL Generator</a></li>
+        <li><a href="#features" class="nav-link">Features</a></li>
+        <li><a href="#pricing" class="nav-link">Pricing</a></li>
+        <li><a href="#testimonials" class="nav-link">About</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="btn btn-text btn-login" id="login-btn">Login</button>
+        <button class="btn btn-primary btn-glow btn-ripple" onclick="document.getElementById('generator').scrollIntoView({behavior: 'smooth'})">Get Started</button>
+      </div>
+
+      <button class="mobile-toggle" aria-label="Toggle menu" id="mobile-menu-toggle">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu-drawer">
+      <ul class="mobile-nav-links">
+        <li><a href="#" class="mobile-link active">Home</a></li>
+        <li><a href="#generator" class="mobile-link">SQL Generator</a></li>
+        <li><a href="#features" class="mobile-link">Features</a></li>
+        <li><a href="#pricing" class="mobile-link">Pricing</a></li>
+        <li><a href="#testimonials" class="mobile-link">About</a></li>
+      </ul>
+      <div class="mobile-actions">
+        <button class="btn btn-text btn-login" style="width: 100%;">Login</button>
+        <button class="btn btn-primary btn-glow" style="width: 100%;" onclick="document.getElementById('generator').scrollIntoView({behavior: 'smooth'}); closeMobileMenu();">Get Started</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="section-container hero-container">
+      <div class="hero-left">
+        <div class="hero-badge reveal-item">
+          <span class="badge-dot"></span>
+          <span class="badge-text">AI SQL Compiler v2.4 Now Live</span>
+        </div>
+        <h1 class="hero-title reveal-item">
+          Transform Natural Language Into <span class="gradient-text italic-highlight">Powerful SQL</span> Instantly
+        </h1>
+        <p class="hero-description reveal-item">
+          Generate production-ready SQL queries with AI-powered precision. Save hours of database development, debugging, and analytics performance tuning.
+        </p>
+        <div class="hero-ctas reveal-item">
+          <button class="btn btn-primary btn-glow btn-large btn-ripple" onclick="document.getElementById('generator').scrollIntoView({behavior: 'smooth'})">
+            <span>Generate SQL</span>
+            <i data-lucide="sparkles"></i>
+          </button>
+          <button class="btn btn-secondary btn-large btn-ripple" id="watch-demo-btn">
+            <i data-lucide="play-circle"></i>
+            <span>Watch Demo</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-right reveal-item">
+        <div class="hero-mockup-window">
+          <div class="window-header">
+            <div class="window-controls">
+              <span class="control dot-red"></span>
+              <span class="control dot-yellow"></span>
+              <span class="control dot-green"></span>
+            </div>
+            <div class="window-title">AI Terminal Mockup</div>
+            <div class="window-badge">POSTGRESQL</div>
+          </div>
+          <div class="mockup-content">
+            <div class="mockup-prompt">
+              <span class="prompt-label">USER:</span>
+              <span class="prompt-text" id="typing-prompt"></span>
+              <span class="typing-cursor">|</span>
+            </div>
+            <div class="mockup-divider"></div>
+            <div class="mockup-ai-status" id="mockup-status">
+              <i data-lucide="loader" class="spin-icon"></i>
+              <span>AI is thinking...</span>
+            </div>
+            <div class="mockup-result" id="mockup-result">
+              <pre><code class="sql-code" id="typing-sql"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SQL Generator Core Section -->
+  <section class="generator-section" id="generator">
+    <div class="section-container">
+      <div class="section-header align-center reveal-item">
+        <h2 class="section-title">Natural Language SQL Generator</h2>
+        <p class="section-subtitle">Select your database dialect, describe what query you want in plain English, and watch the AI write and optimize your SQL in real-time.</p>
+      </div>
+
+      <div class="generator-workspace reveal-item">
+        <!-- Generator Controls & Input (Left) -->
+        <div class="generator-input-panel">
+          <div class="dialect-selector-header">
+            <span>Database Dialect</span>
+            <span class="dialect-info" id="selected-dialect-label">PostgreSQL</span>
+          </div>
+          <div class="dialect-selector-grid">
+            <button class="dialect-btn active" data-dialect="PostgreSQL">
+              <i data-lucide="database"></i>
+              <span>PostgreSQL</span>
+            </button>
+            <button class="dialect-btn" data-dialect="MySQL">
+              <i data-lucide="server"></i>
+              <span>MySQL</span>
+            </button>
+            <button class="dialect-btn" data-dialect="SQLite">
+              <i data-lucide="hard-drive"></i>
+              <span>SQLite</span>
+            </button>
+            <button class="dialect-btn" data-dialect="SQL Server">
+              <i data-lucide="cpu"></i>
+              <span>SQL Server</span>
+            </button>
+            <button class="dialect-btn" data-dialect="Oracle">
+              <i data-lucide="layers"></i>
+              <span>Oracle</span>
+            </button>
+          </div>
+
+          <div class="input-area-container">
+            <div class="input-header">
+              <label for="query-input">Describe your query in plain English</label>
+              <button class="clear-input-btn" id="clear-input-btn" title="Clear Input">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+            <textarea id="query-input" placeholder="Describe the query you want to generate... e.g. Find all products that have never been purchased and their total stock count." rows="5"></textarea>
+            
+            <div class="textarea-footer">
+              <div class="char-counter"><span id="char-count">0</span> / 500</div>
+              <button class="btn-history-toggle" id="history-drawer-btn" title="View History & Saved">
+                <i data-lucide="history"></i>
+                <span>History & Saved</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="generator-actions">
+            <button class="btn btn-primary btn-glow btn-full btn-ripple" id="generate-sql-btn">
+              <i data-lucide="sparkles"></i>
+              <span>Generate SQL Query</span>
+            </button>
+          </div>
+
+          <div class="preset-prompts-container">
+            <span class="preset-label">Try these examples:</span>
+            <div class="preset-chips">
+              <button class="preset-chip">Find top 10 customers by revenue</button>
+              <button class="preset-chip">Show all customers who purchased products above $1000 in the last 30 days.</button>
+              <button class="preset-chip">Average salary of employees in each department with count</button>
+              <button class="preset-chip">Get list of orders that are pending and older than 5 days</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SQL Output Panel (Right) -->
+        <div class="generator-output-panel" id="output-panel">
+          <div class="output-header">
+            <div class="editor-title-container">
+              <span class="output-indicator-dot"></span>
+              <span class="editor-title">Generated SQL</span>
+            </div>
+            <div class="output-actions">
+              <button class="output-action-btn" id="save-query-btn" title="Save Query">
+                <i data-lucide="star"></i>
+              </button>
+              <button class="output-action-btn" id="copy-query-btn" title="Copy SQL Code">
+                <i data-lucide="copy"></i>
+              </button>
+              <button class="output-action-btn" id="download-query-btn" title="Download SQL File">
+                <i data-lucide="download"></i>
+              </button>
+              <button class="output-action-btn" id="fullscreen-editor-btn" title="Toggle Fullscreen">
+                <i data-lucide="maximize-2"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Code Window -->
+          <div class="editor-workspace-inner">
+            <div class="code-editor-container" id="editor-container">
+              <div class="line-numbers" id="line-numbers">
+                <span>1</span>
+              </div>
+              <div class="editor-display-wrapper">
+                <pre><code class="sql-code" id="sql-output-code">-- Click "Generate SQL Query" or type your description in the left panel to output SQL...</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabs under editor for details -->
+          <div class="output-tabs-container">
+            <div class="tabs-header">
+              <button class="tab-btn active" data-tab="explanation">
+                <i data-lucide="info"></i>
+                <span>Query Explanation</span>
+              </button>
+              <button class="tab-btn" data-tab="optimization">
+                <i data-lucide="zap"></i>
+                <span>Optimization Suggestions</span>
+              </button>
+            </div>
+            <div class="tab-contents">
+              <div class="tab-pane active" id="tab-explanation">
+                <div class="empty-tab-state">
+                  <i data-lucide="align-left"></i>
+                  <p>Line-by-line explanation will appear here once SQL is generated.</p>
+                </div>
+              </div>
+              <div class="tab-pane" id="tab-optimization">
+                <div class="empty-tab-state">
+                  <i data-lucide="trending-up"></i>
+                  <p>Performance optimization tips and index suggestions will appear here once SQL is generated.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Query History & Saved Drawer (Off-canvas) -->
+  <div class="drawer-overlay" id="history-drawer-overlay"></div>
+  <div class="history-drawer" id="history-drawer">
+    <div class="drawer-header">
+      <h3 class="drawer-title">
+        <i data-lucide="database-backup"></i>
+        <span>Query Repository</span>
+      </h3>
+      <button class="close-drawer-btn" id="close-drawer-btn">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    
+    <div class="drawer-tabs">
+      <button class="drawer-tab-btn active" data-drawer-tab="history">History</button>
+      <button class="drawer-tab-btn" data-drawer-tab="saved">Saved (Starred)</button>
+    </div>
+
+    <div class="drawer-content">
+      <!-- History Section -->
+      <div class="drawer-pane active" id="drawer-pane-history">
+        <div class="drawer-actions-row">
+          <button class="btn-clear-all" id="clear-history-btn">
+            <i data-lucide="trash-2"></i>
+            <span>Clear History</span>
+          </button>
+        </div>
+        <div class="queries-list" id="history-queries-list">
+          <!-- Populated by JS -->
+          <div class="empty-drawer-state">
+            <i data-lucide="history"></i>
+            <p>No queries in history yet.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Section -->
+      <div class="drawer-pane" id="drawer-pane-saved">
+        <div class="queries-list" id="saved-queries-list">
+          <!-- Populated by JS -->
+          <div class="empty-drawer-state">
+            <i data-lucide="star"></i>
+            <p>Save important queries to quickly access them later.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="section-container">
+      <div class="section-header align-center reveal-item">
+        <div class="section-badge">ADVANCED CAPABILITIES</div>
+        <h2 class="section-title">Architected for Speed and Precision</h2>
+        <p class="section-subtitle">Everything you need to master your database tables without writing a single line of manual SQL.</p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Feature 1: Natural Language -->
+        <div class="feature-card reveal-item">
+          <div class="feature-icon-wrapper cyan-glow">
+            <i data-lucide="message-square"></i>
+          </div>
+          <h3 class="feature-card-title">Natural Language to SQL</h3>
+          <p class="feature-card-description">Convert complex conversational questions into optimized SQL queries instantly using advanced pattern translation and dialect mapping.</p>
+        </div>
+
+        <!-- Feature 2: Query Optimization -->
+        <div class="feature-card reveal-item">
+          <div class="feature-icon-wrapper blue-glow">
+            <i data-lucide="zap"></i>
+          </div>
+          <h3 class="feature-card-title">Query Optimization</h3>
+          <p class="feature-card-description">Receive real-time performance suggestions, indexing recommendations, and query rewrite strategies to speed up executions.</p>
+        </div>
+
+        <!-- Feature 3: Multi-Database Support -->
+        <div class="feature-card reveal-item">
+          <div class="feature-icon-wrapper purple-glow">
+            <i data-lucide="database"></i>
+          </div>
+          <h3 class="feature-card-title">Multi-Database Support</h3>
+          <p class="feature-card-description">Support for all major database dialects including PostgreSQL, MySQL, SQLite, Oracle, and Microsoft SQL Server.</p>
+        </div>
+
+        <!-- Feature 4: Query Explanation -->
+        <div class="feature-card reveal-item">
+          <div class="feature-icon-wrapper purple-glow">
+            <i data-lucide="file-text"></i>
+          </div>
+          <h3 class="feature-card-title">Query Explanation</h3>
+          <p class="feature-card-description">Get line-by-line semantic translations of the generated SQL queries to understand joins, filters, and aggregations clearly.</p>
+        </div>
+
+        <!-- Feature 5: Query History -->
+        <div class="feature-card reveal-item">
+          <div class="feature-icon-wrapper cyan-glow">
+            <i data-lucide="history"></i>
+          </div>
+          <h3 class="feature-card-title">Query History</h3>
+          <p class="feature-card-description">Keep a local repository of all your past queries. Retrieve, refine, or star them anytime with local storage caching.</p>
+        </div>
+
+        <!-- Feature 6: Export Support -->
+        <div class="feature-card reveal-item">
+          <div class="feature-icon-wrapper blue-glow">
+            <i data-lucide="download"></i>
+          </div>
+          <h3 class="feature-card-title">Export Support</h3>
+          <p class="feature-card-description">Download generated query blocks as standard `.sql` script files or copy them directly to your clipboard in a single click.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statistics Section -->
+  <section class="stats-section">
+    <div class="section-container stats-grid">
+      <div class="stat-item reveal-item">
+        <h3 class="stat-number" data-target="1254821">0</h3>
+        <p class="stat-label">Queries Generated</p>
+      </div>
+      <div class="stat-item reveal-item">
+        <h3 class="stat-number" data-target="52840">0</h3>
+        <p class="stat-label">Developers Registered</p>
+      </div>
+      <div class="stat-item reveal-item">
+        <h3 class="stat-number" data-target="99.9">0</h3>
+        <p class="stat-label">Generation Accuracy</p>
+      </div>
+      <div class="stat-item reveal-item">
+        <h3 class="stat-number" data-target="120">0</h3>
+        <p class="stat-label">Enterprise Teams</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="section-container">
+      <div class="section-header align-center reveal-item">
+        <div class="section-badge">DEVELOPER REVIEWS</div>
+        <h2 class="section-title">Loved by Data Teams</h2>
+        <p class="section-subtitle">See how engineers, analysts, and tech executives use sentence2query to skip standard sql bottlenecks.</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card reveal-item">
+          <div class="testimonial-rating">
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+          </div>
+          <p class="testimonial-text">
+            "sentence2query has completely restructured our data analytics pipeline. Analysts who don't write SQL can now generate production-ready code in seconds, and our data engineers save hours reviewing database queries."
+          </p>
+          <div class="testimonial-user">
+            <div class="user-avatar border-cyan">
+              <span class="user-initials">LG</span>
+            </div>
+            <div class="user-info">
+              <h4 class="user-name">Larissa Green</h4>
+              <p class="user-role">VP of Data, NetScale Inc.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card reveal-item">
+          <div class="testimonial-rating">
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+          </div>
+          <p class="testimonial-text">
+            "The query optimization suggestions are incredibly helpful. It doesn't just write the SQL; it teaches me how to structure joins and keys for maximum indexing speed. A must-have tool for any modern web developer."
+          </p>
+          <div class="testimonial-user">
+            <div class="user-avatar border-blue">
+              <span class="user-initials">SM</span>
+            </div>
+            <div class="user-info">
+              <h4 class="user-name">Suresh Mehta</h4>
+              <p class="user-role">Senior Staff Engineer, TechFlow</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card reveal-item">
+          <div class="testimonial-rating">
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+            <i data-lucide="star" class="star-filled"></i>
+          </div>
+          <p class="testimonial-text">
+            "We migrated our legacy warehouse structure recently. sentence2query allowed our product management team to query PostgreSQL and Redshift instantly without bogging down database admin workflows."
+          </p>
+          <div class="testimonial-user">
+            <div class="user-avatar border-purple">
+              <span class="user-initials">AC</span>
+            </div>
+            <div class="user-info">
+              <h4 class="user-name">Alex C.</h4>
+              <p class="user-role">Database Architect, VeloPay</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section class="pricing-section" id="pricing">
+    <div class="section-container">
+      <div class="section-header align-center reveal-item">
+        <div class="section-badge">SIMPLE PRICING</div>
+        <h2 class="section-title">Flexible Pricing for Any Scale</h2>
+        <p class="section-subtitle">Choose the perfect plan for your developer or enterprise analytics needs.</p>
+
+        <!-- Pricing Toggle -->
+        <div class="pricing-toggle-wrapper">
+          <span class="toggle-label active" id="label-monthly">Monthly</span>
+          <button class="pricing-toggle-btn" id="billing-toggle" aria-label="Toggle annual billing">
+            <span class="toggle-switch-dot"></span>
+          </button>
+          <span class="toggle-label" id="label-yearly">Yearly</span>
+          <span class="discount-badge">Save 20%</span>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Free Plan -->
+        <div class="pricing-card reveal-item">
+          <div class="card-glow"></div>
+          <div class="pricing-card-header">
+            <h3 class="plan-name">Free</h3>
+            <p class="plan-description">Essential generator tools for database students and hobby developers.</p>
+            <div class="plan-price">
+              <span class="currency">$</span>
+              <span class="price-val" data-monthly="0" data-yearly="0">0</span>
+              <span class="price-period">/ month</span>
+            </div>
+          </div>
+          <div class="pricing-card-divider"></div>
+          <ul class="plan-features">
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Basic SQL query generation</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Limit of 15 requests per day</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>PostgreSQL & MySQL dialects only</span>
+            </li>
+            <li class="unsupported-feature">
+              <i data-lucide="x" class="cross-icon"></i>
+              <span>Advanced Query optimization</span>
+            </li>
+            <li class="unsupported-feature">
+              <i data-lucide="x" class="cross-icon"></i>
+              <span>Save queries to history drawer</span>
+            </li>
+          </ul>
+          <button class="btn btn-secondary btn-full btn-ripple" onclick="document.getElementById('generator').scrollIntoView({behavior: 'smooth'})">Get Started Free</button>
+        </div>
+
+        <!-- Pro Plan (Popular) -->
+        <div class="pricing-card popular reveal-item">
+          <div class="card-glow"></div>
+          <div class="popular-badge">MOST POPULAR</div>
+          <div class="pricing-card-header">
+            <h3 class="plan-name">Pro</h3>
+            <p class="plan-description">Advanced SQL AI compilers for professional developers, architects, and database analysts.</p>
+            <div class="plan-price">
+              <span class="currency">$</span>
+              <span class="price-val" data-monthly="49" data-yearly="39" id="price-pro">49</span>
+              <span class="price-period">/ month</span>
+            </div>
+          </div>
+          <div class="pricing-card-divider"></div>
+          <ul class="plan-features">
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span><strong>Unlimited</strong> SQL generation</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>All 5 major SQL dialects supported</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Detailed line-by-line explanations</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Query optimization suggestions</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Full local query history & saved starred list</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Priority customer response support</span>
+            </li>
+          </ul>
+          <button class="btn btn-primary btn-glow btn-full btn-ripple" onclick="document.getElementById('generator').scrollIntoView({behavior: 'smooth'})">Upgrade to Pro</button>
+        </div>
+
+        <!-- Enterprise Plan -->
+        <div class="pricing-card reveal-item">
+          <div class="card-glow"></div>
+          <div class="pricing-card-header">
+            <h3 class="plan-name">Enterprise</h3>
+            <p class="plan-description">Custom database permissions and custom schemas mapping for secure data organizations.</p>
+            <div class="plan-price">
+              <span class="price-val text-large">Custom</span>
+            </div>
+          </div>
+          <div class="pricing-card-divider"></div>
+          <ul class="plan-features">
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Secure SSO & SAML Authentication</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Custom database schema context uploads</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Dedicated API endpoint usage</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>SLA guarantees & dedicated manager</span>
+            </li>
+            <li>
+              <i data-lucide="check" class="check-icon"></i>
+              <span>Shared team folders for saved SQL queries</span>
+            </li>
+          </ul>
+          <button class="btn btn-secondary btn-full btn-ripple" onclick="alert('Contacting sales department... (This is a mock interaction)')">Contact Sales</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Watch Demo Video Modal -->
+  <div class="modal-overlay" id="demo-modal-overlay">
+    <div class="demo-modal">
+      <div class="modal-header">
+        <h3>sentence2query Product Demo</h3>
+        <button class="modal-close-btn" id="close-demo-modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="video-mockup-wrapper">
+          <div class="video-glow-bg"></div>
+          <!-- Substituted visual player demonstration -->
+          <div class="video-player-display" id="video-mockup-player">
+            <div class="play-state-overlay" id="video-play-state">
+              <i data-lucide="play" class="video-play-icon"></i>
+              <span>Click to Play Demo Walkthrough</span>
+            </div>
+            <div class="mockup-slides-container" id="video-slides-container">
+              <div class="slide active">
+                <img src="" alt="" style="display:none;" id="video-dummy-img">
+                <div class="mockup-slide-card font-mono">
+                  <div class="pulse-sparkle"><i data-lucide="sparkles"></i></div>
+                  <h4>Converting Plain English...</h4>
+                  <p>"Find users who registered this week and spent more than $200"</p>
+                </div>
+              </div>
+              <div class="slide">
+                <div class="mockup-slide-card font-mono text-accent">
+                  <div class="pulse-sparkle"><i data-lucide="database"></i></div>
+                  <h4>PostgreSQL Engine Generating...</h4>
+                  <pre>SELECT * FROM users u JOIN payments p ...</pre>
+                </div>
+              </div>
+              <div class="slide">
+                <div class="mockup-slide-card font-mono text-cyan">
+                  <div class="pulse-sparkle"><i data-lucide="zap"></i></div>
+                  <h4>Optimized Output Received!</h4>
+                  <p>✔ Query execution time reduced by 40% using index mapping.</p>
+                </div>
+              </div>
+            </div>
+            <!-- Video Progress Bar Mock -->
+            <div class="video-progress-bar">
+              <div class="progress-fill" id="video-progress-fill"></div>
+            </div>
+            <!-- Video Control Bar Mock -->
+            <div class="video-controls-bar">
+              <button class="control-btn" id="btn-video-play-toggle">
+                <i data-lucide="play" id="icon-video-play-toggle"></i>
+              </button>
+              <span class="time-display" id="video-time-display">0:00 / 0:15</span>
+              <div class="volume-container">
+                <i data-lucide="volume-2"></i>
+                <div class="vol-slider">
+                  <div class="vol-slider-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Footer Section -->
+  <footer class="enterprise-footer">
+    <div class="footer-container">
+      <div class="footer-brand-col">
+        <a href="#" class="footer-logo">
+          <i data-lucide="database" class="logo-icon"></i>
+          <span class="logo-text">sentence<span class="gradient-accent">2query</span></span>
+        </a>
+        <p class="footer-brand-desc">
+          Empowering engineers, data analysts, and enterprises to convert conversational language into structured SQL queries instantly. High performance, zero hassle.
+        </p>
+        <div class="footer-socials">
+          <a href="#" aria-label="Twitter"><i data-lucide="twitter"></i></a>
+          <a href="#" aria-label="Github"><i data-lucide="github"></i></a>
+          <a href="#" aria-label="Linkedin"><i data-lucide="linkedin"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-links-col">
+        <h4 class="footer-links-title">Product</h4>
+        <ul class="footer-links-list">
+          <li><a href="#generator">SQL Generator</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#pricing">Pricing Plans</a></li>
+          <li><a href="#">Security Model</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-col">
+        <h4 class="footer-links-title">Resources</h4>
+        <ul class="footer-links-list">
+          <li><a href="#">Documentation</a></li>
+          <li><a href="#">API Reference</a></li>
+          <li><a href="#">Syntax Cheat Sheet</a></li>
+          <li><a href="#">Dialect Support</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-col">
+        <h4 class="footer-links-title">Company</h4>
+        <ul class="footer-links-list">
+          <li><a href="#testimonials">About Us</a></li>
+          <li><a href="#">Contact Support</a></li>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+    
+    <div class="footer-divider"></div>
+    
+    <div class="footer-credits-row">
+      <div class="footer-copyright">
+        &copy; 2026 sentence2query. All rights reserved.
+      </div>
+      <!-- Center-aligned, luxury typography credit -->
+      <div class="footer-author-credit">
+        Created by ABHIJITH BR
+      </div>
+      <div class="footer-legal-links">
+        <a href="#">Status</a>
+        <span class="bullet-divider">&bull;</span>
+        <a href="#">Trust Center</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Main Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
